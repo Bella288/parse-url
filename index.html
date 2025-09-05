@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>URL Parser</title>
+    <title>Advanced URL Parser</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -19,14 +20,15 @@
             flex-direction: column;
             align-items: center;
             padding: 40px 20px;
+            color: #333;
         }
         
         .container {
             width: 100%;
-            max-width: 800px;
+            max-width: 900px;
             background: white;
             border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
             overflow: hidden;
         }
         
@@ -45,6 +47,28 @@
         .description {
             font-size: 1.1rem;
             opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .example-urls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .example {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .example:hover {
+            background: rgba(255, 255, 255, 0.3);
         }
         
         .input-section {
@@ -101,6 +125,8 @@
             margin: 25px 0 15px;
             color: #2d3748;
             font-size: 1.5rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
         }
         
         .component-grid {
@@ -115,12 +141,20 @@
             border-radius: 8px;
             padding: 20px;
             border-left: 4px solid #4a6bdf;
+            transition: transform 0.3s;
+        }
+        
+        .component-card:hover {
+            transform: translateY(-5px);
         }
         
         .component-title {
             font-size: 14px;
             color: #718096;
             margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         
         .component-value {
@@ -128,6 +162,15 @@
             font-weight: 600;
             color: #2d3748;
             word-break: break-all;
+        }
+        
+        .component-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #718096;
+            padding: 8px;
+            background: rgba(113, 128, 150, 0.1);
+            border-radius: 4px;
         }
         
         .query-params {
@@ -170,6 +213,28 @@
             display: none;
         }
         
+        .path-segment {
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 4px 4px 4px 0;
+            background: #e2e8f0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .language-flag {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a6bdf;
+            color: white;
+            text-align: center;
+            line-height: 20px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        
         @media (max-width: 600px) {
             .input-group {
                 flex-direction: column;
@@ -198,13 +263,25 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        
+        .protocol-info {
+            margin-top: 5px;
+            font-size: 14px;
+            color: #4a6bdf;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>URL Parser</h1>
-            <p class="description">Break down any URL into its components</p>
+            <h1><i class="fas fa-link"></i> Advanced URL Parser</h1>
+            <p class="description">Break down any URL into its components with detailed analysis</p>
+            <div class="example-urls">
+                <div class="example" data-url="https://random-nonsense.netlify.app/about">Netlify Example</div>
+                <div class="example" data-url="https://fr.wikipedia.org/wiki/World_Wide_Web">Language Example</div>
+                <div class="example" data-url="https://chat.deepseek.com/a/chat/s/6e04a866-6383-41b6-850d-33de7ee197f0">Long Path Example</div>
+                <div class="example" data-url="https://example.com:8080/path?search=test&sort=desc">Port & Query Example</div>
+            </div>
         </header>
         
         <section class="input-section">
@@ -222,16 +299,43 @@
             <div id="components-container" class="hidden">
                 <div class="component-grid">
                     <div class="component-card">
-                        <div class="component-title">Protocol</div>
+                        <div class="component-title">
+                            <i class="fas fa-exchange-alt"></i> Protocol
+                        </div>
                         <div id="protocol-value" class="component-value"></div>
+                        <div id="protocol-info" class="protocol-info"></div>
                     </div>
                     <div class="component-card">
-                        <div class="component-title">Host</div>
+                        <div class="component-title">
+                            <i class="fas fa-globe"></i> Host
+                        </div>
                         <div id="host-value" class="component-value"></div>
                     </div>
                     <div class="component-card">
-                        <div class="component-title">Path</div>
+                        <div class="component-title">
+                            <i class="fas fa-sitemap"></i> Subdomain
+                        </div>
+                        <div id="subdomain-value" class="component-value"></div>
+                        <div id="subdomain-info" class="component-info"></div>
+                    </div>
+                    <div class="component-card">
+                        <div class="component-title">
+                            <i class="fas fa-road"></i> Path
+                        </div>
                         <div id="path-value" class="component-value"></div>
+                        <div id="path-info" class="component-info"></div>
+                    </div>
+                    <div class="component-card">
+                        <div class="component-title">
+                            <i class="fas fa-door-open"></i> Port
+                        </div>
+                        <div id="port-value" class="component-value"></div>
+                    </div>
+                    <div class="component-card">
+                        <div class="component-title">
+                            <i class="fas fa-anchor"></i> Origin
+                        </div>
+                        <div id="origin-value" class="component-value"></div>
                     </div>
                 </div>
                 
@@ -255,9 +359,48 @@
             const componentsContainer = document.getElementById('components-container');
             const noResults = document.getElementById('no-results');
             const protocolValue = document.getElementById('protocol-value');
+            const protocolInfo = document.getElementById('protocol-info');
             const hostValue = document.getElementById('host-value');
+            const subdomainValue = document.getElementById('subdomain-value');
+            const subdomainInfo = document.getElementById('subdomain-info');
             const pathValue = document.getElementById('path-value');
+            const pathInfo = document.getElementById('path-info');
+            const portValue = document.getElementById('port-value');
+            const originValue = document.getElementById('origin-value');
             const queryParamsContainer = document.getElementById('query-params-container');
+            const examples = document.querySelectorAll('.example');
+            
+            // Language mapping
+            const languageMap = {
+                'en': 'English',
+                'fr': 'French',
+                'de': 'German',
+                'es': 'Spanish',
+                'it': 'Italian',
+                'pt': 'Portuguese',
+                'ru': 'Russian',
+                'zh': 'Chinese',
+                'ja': 'Japanese',
+                'ko': 'Korean',
+                'ar': 'Arabic',
+                'hi': 'Hindi',
+                'tr': 'Turkish',
+                'nl': 'Dutch',
+                'sv': 'Swedish',
+                'pl': 'Polish',
+                'vi': 'Vietnamese'
+            };
+            
+            // Protocol information
+            const protocolInfoMap = {
+                'http:': 'Hypertext Transfer Protocol - Standard web protocol',
+                'https:': 'HTTP Secure - Encrypted web protocol',
+                'ftp:': 'File Transfer Protocol - For file transfers',
+                'mailto:': 'Email protocol - Opens email client',
+                'file:': 'Local file protocol - Accesses local files',
+                'ws:': 'WebSocket protocol - For real-time communication',
+                'wss:': 'Secure WebSocket - Encrypted WebSocket'
+            };
             
             // Function to parse URL
             function parseURL() {
@@ -275,8 +418,66 @@
                     
                     // Update component values
                     protocolValue.textContent = url.protocol || 'None';
-                    hostValue.textContent = url.host || 'None';
-                    pathValue.textContent = url.pathname || '/';
+                    protocolInfo.textContent = protocolInfoMap[url.protocol] || 'Unknown protocol';
+                    
+                    hostValue.textContent = url.hostname || 'None';
+                    
+                    // Parse subdomain
+                    const hostParts = url.hostname.split('.');
+                    let subdomain = '';
+                    let domain = '';
+                    
+                    if (hostParts.length > 2) {
+                        // If there are more than 2 parts, the first part is likely a subdomain
+                        subdomain = hostParts[0];
+                        domain = hostParts.slice(1).join('.');
+                        
+                        subdomainValue.innerHTML = `${subdomain} <span style="color: #718096;">→ ${domain}</span>`;
+                        
+                        // Check if subdomain is a language code
+                        if (languageMap[subdomain]) {
+                            subdomainInfo.textContent = `Language subdomain: This site will load in ${languageMap[subdomain]}`;
+                        } else {
+                            subdomainInfo.textContent = `Subdomain: ${subdomain}`;
+                        }
+                    } else {
+                        subdomainValue.textContent = 'None';
+                        subdomainInfo.textContent = 'No subdomain detected';
+                    }
+                    
+                    // Parse path
+                    if (url.pathname && url.pathname !== '/') {
+                        const pathSegments = url.pathname.split('/').filter(segment => segment);
+                        
+                        let pathHTML = '';
+                        pathSegments.forEach(segment => {
+                            pathHTML += `<span class="path-segment">${segment}</span>`;
+                        });
+                        
+                        pathValue.innerHTML = pathHTML;
+                        
+                        // If path is long, assume it's a query
+                        if (pathSegments.length >= 3) {
+                            const lastSegment = pathSegments[pathSegments.length - 1];
+                            // Check if it looks like an ID (UUID or long hash)
+                            if (lastSegment.length > 12 || lastSegment.includes('-')) {
+                                pathInfo.textContent = `This appears to be requesting a resource with ID: ${lastSegment}`;
+                            } else {
+                                pathInfo.textContent = `Multi-segment path: ${pathSegments.join(' → ')}`;
+                            }
+                        } else {
+                            pathInfo.textContent = `Path: ${url.pathname}`;
+                        }
+                    } else {
+                        pathValue.textContent = '/';
+                        pathInfo.textContent = 'Root path';
+                    }
+                    
+                    // Port
+                    portValue.textContent = url.port || 'Default (80 for HTTP, 443 for HTTPS)';
+                    
+                    // Origin
+                    originValue.textContent = url.origin || 'None';
                     
                     // Process query parameters
                     const params = url.searchParams;
@@ -332,8 +533,17 @@
                 }
             });
             
+            // Example URLs
+            examples.forEach(example => {
+                example.addEventListener('click', function() {
+                    urlInput.value = this.getAttribute('data-url');
+                    parseURL();
+                });
+            });
+            
             // Example URL for demonstration
-            urlInput.value = 'https://example.com/products?category=electronics&page=2&sort=price';
+            urlInput.value = 'https://random-nonsense.netlify.app/about';
+            parseURL();
         });
     </script>
 </body>
